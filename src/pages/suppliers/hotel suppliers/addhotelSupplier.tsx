@@ -1,0 +1,114 @@
+import { useState } from "react";
+import toast, { Toaster } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import "../../../assets/css/company.css";
+
+
+type HotelSupplier = {
+  name: string;
+  code: string;
+  status: string
+};
+
+
+
+export function AddHotelSuppliers() {
+  const navigate = useNavigate();
+
+  const objectField: HotelSupplier = {
+    name: "",
+    code: "",
+    status: "Active"
+  };
+
+ 
+  
+  const [formdata, setformdata] = useState<HotelSupplier>(objectField);
+
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
+    const { name, value } = e.target;
+
+    setformdata((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+
+  const handleSubmit = async () => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/hotel_suppliers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(formdata),
+      });
+  
+      const json = await res.json();
+  
+      if (res.ok) {
+        toast.success(json.message || "Hotel supplier added successfully 👌");
+        setTimeout(() => navigate("/hotel_suppliers"), 2000);
+      } else {
+        toast.error(json.message)
+      }
+    } catch (err: unknown) {
+      if (err instanceof Error) toast.error(err.message);
+      else toast.error("Something went wrong 😢");
+    }
+  };
+  return (
+    <>
+      <Toaster />
+      <div className="min-div">
+        <div className="container">
+          <div className="dashboard-sm">
+            <h2 className="title">✨ Add New Hotel Suppliers</h2>
+            <div className="breadcrumb">
+              <a href="/">Dashboard</a>
+              <a href="/hotel_suppliers">Hotel Suppliers</a>
+            </div>
+          </div>
+
+          <div className="common-input-form">
+
+            <div className="input-field">
+              <div className="input-group common-input">
+                <label>Name*</label>
+                <input type="text" name="name" value={formdata.name} onChange={handleChange} placeholder="Enter hotel supplier..." />
+              </div>
+              <div className="input-group common-input">
+                <label>Code*</label>
+                <input type="text" name="code" value={formdata.code} onChange={handleChange} placeholder="Enter code..." />
+              </div>
+              
+              
+              <div className="input-group common-input">
+                <label>Status</label>
+                <select name="status" value={formdata.status} onChange={handleChange}>
+                  <option value="">Select Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+
+              <div className="branch_add">
+              <button type="button" className="button" onClick={handleSubmit}>
+                Save Supplier
+              </button>
+            </div>
+            </div>
+
+           
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
